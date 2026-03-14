@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Adivinanzas Mágicas - Con Niveles</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .contenedor {
+      background: rgba(255,255,255,0.95);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      max-width: 500px;
+      text-align: center;
+      transform: scale(0.9);
+      transition: all 0.3s ease;
+    }
+
+    .contenedor:hover {
+      transform: scale(1);
+    }
+
+    h1 {
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+      font-size: 2.2em;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px 0;
+      padding: 15px;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      border-radius: 15px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5em;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .stat-label {
+      font-size: 0.8em;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .nivel-facil { color: #28a745; }
+    .nivel-medio { color: #ffc107; }
+    .nivel-dificil { color: #dc3545; }
+
+    #adivinanza {
+      background: #f8f9fa;
+      padding: 25px;
+      border-radius: 15px;
+      margin: 20px 0;
+      font-size: 1.3em;
+      font-weight: 700;
+      color: #333;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+      border: 3px solid transparent;
+    }
+
+    .input-group {
+      margin: 20px 0;
+    }
+
+    input[type="text"] {
+      padding: 12px 20px;
+      border: 2px solid #e9ecef;
+      border-radius: 50px;
+      font-size: 1.1em;
+      width: 280px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      border-color: #4ecdc4;
+      box-shadow: 0 0 20px rgba(78,205,196,0.3);
+    }
+
+    button {
+      padding: 12px 25px;
+      margin: 0 8px;
+      border: none;
+      border-radius: 50px;
+      font-size: 1em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    #btnProbar {
+      background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+      color: white;
+    }
+
+    #btnNuevo {
+      background: linear-gradient(45deg, #4ecdc4, #44bdad);
+      color: white;
+    }
+
+    #btnSiguiente {
+      background: linear-gradient(45deg, #28a745, #20c997);
+      color: white;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #mensaje {
+      margin: 20px 0;
+      font-size: 1.2em;
+      font-weight: 700;
+      min-height: 30px;
+    }
+
+    .correcto { color: #28a745; animation: bounce 0.6s; }
+    .incorrecto { color: #dc3545; }
+    .pista { color: #ffc107; }
+
+    #progreso {
+      margin: 15px 0;
+      font-size: 0.9em;
+      color: #666;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 60%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      80% { transform: translateY(-5px); }
+    }
+
+    .confeti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .particula {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ff6b6b;
+      pointer-events: none;
+      animation: confeti-fall 3s linear infinite;
+    }
+
+    @keyframes confeti-fall {
+      0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <h1>🧠 Adivinanzas Mágicas</h1>
+    
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value" id="puntos">0</div>
+        <div class="stat-label">Puntos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="nivelActual">1</div>
+        <div class="stat-label" id="nivelTexto">Fácil</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="mejorPuntaje">0</div>
+        <div class="stat-label">Mejor</div>
+      </div>
+    </div>
+
+    <div id="adivinanza">¡Presiona "Nuevo Juego" para empezar!</div>
+    
+    <div class="input-group">
+      <input type="text" id="entrada" placeholder="Escribe tu respuesta aquí..." maxlength="30" />
+      <br><br>
+      <button id="btnProbar">🔍 Probar</button>
+      <button id="btnNuevo">🎲 Nuevo Juego</button>
+      <button id="btnSiguiente" class="oculto">➡️ Siguiente</button>
+    </div>
+
+    <div id="mensaje"></div>
+    <div id="progreso"></div>
+  </div>
+
+  <script>
+    const adivinanzasPorNivel = {
+      1: [ // Fácil
+        { pregunta: "Tengo dientes pero no muerdo. ¿Qué soy?", respuesta: "peine" },
+        { pregunta: "Blanca por dentro, verde por fuera. Espera...", respuesta: "pera" },
+        { pregunta: "Cinco hermanos unidos que no se pueden mirar.", respuesta: "dedos" }
+      ],
+      2: [ // Medio
+        { pregunta: "Agua pasa por mi casa, cate de mi corazón.", respuesta: "aguacate" },
+        { pregunta: "No es soldado pero pelea, canta sin ser músico.", respuesta: "gallo" },
+        { pregunta: "Tengo un ojo pero no veo.", respuesta: "aguja" }
+      ],
+      3: [ // Difícil
+        { pregunta: "¿Qué se rompe al nombrarlo?", respuesta: "silencio" },
+        { pregunta: "Tito pasó por aquí, mate me dio la razón. ¿Qué es?", respuesta: "jitomate" },
+        { pregunta: "Nací de un fuego, pero muero en él.", respuesta: "carbon" }
+      ],
+      4: [ // Experto
+        { pregunta: "Pita aquí, pita allá. Si quieres saber qué es...", respuesta: "pitahaya" },
+        { pregunta: "En el cielo un pañuelo, en la tierra una cabeza.", respuesta: "manzana" },
+        { pregunta: "Redondo como la luna, pero no alumbra.", respuesta: "queso" }
+      ],
+      5: [ // Maestro
+        { pregunta: "Largo como día de mercado, ancho como noche de boda.", respuesta: "puerta" },
+        { pregunta: "Verde en la mañana, roja al mediodía, negra por la noche.", respuesta: "caracol" },
+        { pregunta: "Dicen que soy rey, pero en realidad soy una fruta.", respuesta: "piña" }
+      ]
+    };
+
+    let estadoJuego = {
+      nivelActual: 1,
+      puntos: 0,
+      mejorPuntaje: localStorage.getItem('mejorPuntaje') || 0,
+      adivinanzaActual: null,
+      intentos: 0,
+      juegoGanado: false
+    };
+
+    function actualizarStats() {
+      document.getElementById('puntos').textContent = estadoJuego.puntos;
+      document.getElementById('nivelActual').textContent = estadoJuego.nivelActual;
+      
+      const nivelTexto = document.getElementById('nivelTexto');
+      const colores = ['nivel-facil', 'nivel-facil', 'nivel-medio', 'nivel-dificil', 'nivel-dificil'];
+      nivelTexto.textContent = ['Fácil', 'Fácil', 'Medio', 'Difícil', 'Maestro'][estadoJuego.nivelActual - 1];
+      nivelTexto.className = colores[estadoJuego.nivelActual - 1];
+      
+      document.getElementById('mejorPuntaje').textContent = estadoJuego.mejorPuntaje;
+    }
+
+    function nuevoJuego() {
+      if (estadoJuego.juegoGanado) {
+        estadoJuego.nivelActual = 1;
+        estadoJuego.puntos = 0;
+      }
+      
+      const adivinanzasNivel = adivinanzasPorNivel[estadoJuego.nivelActual];
+      estadoJuego.adivinanzaActual = adivinanzasNivel[Math.floor(Math.random() * adivinanzasNivel.length)];
+      estadoJuego.intentos = 0;
+      
+      document.getElementById("adivinanza").textContent = estadoJuego.adivinanzaActual.pregunta;
+      document.getElementById("mensaje").textContent = "";
+      document.getElementById("progreso").textContent = "";
+      document.getElementById("entrada").value = "";
+      document.getElementById("btnSiguiente").classList.add("oculto");
+      document.getElementById("entrada").focus();
+      
+      actualizarStats();
+    }
+
+    function probarRespuesta() {
+      const input = document.getElementById("entrada");
+      const respuestaUsuario = input.value.trim().toLowerCase();
+      
+      if (!respuestaUsuario) {
+        document.getElementById("mensaje").textContent = "¡Escribe tu respuesta!";
+        return;
+      }
+
+      estadoJuego.intentos++;
+
+      if (respuestaUsuario === estadoJuego.adivinanzaActual.respuesta) {
+        const puntosGanados = Math.max(100 - (estadoJuego.intentos - 1) * 20, 20);
+        estadoJuego.puntos += puntosGanados;
+        
+        document.getElementById("mensaje").innerHTML = 
+          `¡🎉 CORRECTO! +${puntosGanados} pts (${estadoJuego.intentos} intento${estadoJuego.intentos > 1 ? 's' : ''})`;
+        document.getElementById("mensaje").className = "correcto";
+        document.getElementById("progreso").textContent = 
+          `"${estadoJuego.adivinanzaActual.respuesta.toUpperCase()}" era la respuesta.`;
+        
+        document.getElementById("btnProbar").disabled = true;
+        document.getElementById("btnSiguiente").classList.remove("oculto");
+        
+        if (estadoJuego.puntos > estadoJuego.mejorPuntaje) {
+          estadoJuego.mejorPuntaje = estadoJuego.puntos;
+          localStorage.setItem('mejorPuntaje', estadoJuego.mejorPuntaje);
+        }
+        
+        crearConfeti();
+        
+        // Subir de nivel
+        if (estadoJuego.nivelActual < 5 && estadoJuego.puntos >= estadoJuego.nivelActual * 300) {
+          estadoJuego.nivelActual++;
+        }
+        
+        estadoJuego.juegoGanado = estadoJuego.nivelActual >= 5;
+        
+      } else {
+        document.getElementById("mensaje").textContent = 
+          `❌ No... (Pista: ${darPista(estadoJuego.adivinanzaActual.respuesta)})`;
+        document.getElementById("mensaje").className = "incorrecto";
+        document.getElementById("progreso").textContent = `Intentos: ${estadoJuego.intentos}`;
+      }
+
+      input.value = "";
+      input.focus();
+      actualizarStats();
+    }
+
+    function siguienteAdivinanza() {
+      document.getElementById("btnProbar").disabled = false;
+      nuevoJuego();
+    }
+
+    function darPista(respuesta) {
+      if (respuesta.includes("e")) return "Tiene vocales comunes";
+      if (respuesta.length <= 5) return "Palabra corta";
+      if (respuesta.includes("a")) return "Tiene 'a'";
+      return "Objeto cotidiano";
+    }
+
+    function crearConfeti() {
+      const confeti = document.createElement('div');
+      confeti.className = 'confeti';
+      document.body.appendChild(confeti);
+
+      for (let i = 0; i < 100; i++) {
+        const particula = document.createElement('div');
+        particula.className = 'particula';
+        particula.style.left = Math.random() * 100 + '%';
+        particula.style.background = ['#ff6b6b', '#4ecdc4', '#ffd93d', '#6bcf7f', '#f9ca24'][Math.floor(Math.random()*5)];
+        particula.style.animationDelay = Math.random() * 3 + 's';
+        particula.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        confeti.appendChild(particula);
+      }
+
+      setTimeout(() => {
+        document.body.removeChild(confeti);
+      }, 4000);
+    }
+
+    // Eventos
+    document.getElementById("btnProbar").addEventListener("click", probarRespuesta);
+    document.getElementById("btnNuevo").addEventListener("click", nuevoJuego);
+    document.getElementById("btnSiguiente").addEventListener("click", siguienteAdivinanza);
+    document.getElementById("entrada").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") probarRespuesta();
+    });
+
+    // Cargar mejor puntuación y empezar
+    actualizarStats();
+    nuevoJuego();
+  </script>
+</body>
+</html>
